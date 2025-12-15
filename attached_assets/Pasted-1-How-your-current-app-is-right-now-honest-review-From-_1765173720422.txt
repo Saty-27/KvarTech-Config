@@ -1,0 +1,1356 @@
+1. How your current app is right now (honest review)
+
+From your docs + code:
+
+You already built a serious product, not a toy:
+
+Multi-page editor (up to 14 pages)
+
+Drag + resize elements (text, image, video, marquee)
+
+IndexedDB saving
+
+Duration per page
+
+Export/import idea
+
+Keyboard shortcuts in spec
+
+Tech stack is also pro level:
+
+React + Vite
+
+Redux Toolkit + Persist
+
+IndexedDB
+
+React-draggable + re-resizable
+
+File uploads
+
+(Optional) Ant Design + Tailwind
+
+Where it’s not yet matching the new vision:
+
+UI layout = functional but not “Final KVARTech design”
+
+Your Home.jsx “editor-container / editor-main / canvas-container + Sidebar + ElementProperties` is more like a dev layout.
+
+The new screenshot shows:
+
+Pastel gradient background
+
+Rounded cards everywhere
+
+Center toolbar with pastel buttons
+
+Left vertical color rail (Design / Elements / Text / Brand / Uploads)
+
+Right formatting pill buttons
+
+Right now, your layout and CSS don’t yet match that exact look.
+
+Code structure = monolithic
+
+Home.jsx is doing a LOT:
+
+canvas layout
+
+drag/resize logic
+
+element state
+
+page switching
+
+saving to IndexedDB
+
+The “new spec” style splits it into:
+
+AppShell, HeaderBar, LeftSidebar, Toolbar, CanvasArea, RightFormatBar, BackgroundPanel etc.
+
+Refactor will make it much easier to iterate on UI.
+
+New UI features not fully implemented yet
+
+Right formatting bar (font, bold, align icons) is partially only in docs.
+
+Colored top toolbar buttons exactly as in screenshot (Text blue, Images green, etc).
+
+Left rail tabs (Design, Elements, Text, Brand, Uploads) are not active yet, you just have “Screen / ClearPage”.
+
+Preview modal with duration-driven playback is spec’d but not fully implemented.
+
+Export/import screen JSON is spec’d but partially implemented.
+
+Conclusion:
+Your current app = 90% of logic done, 60% of UI done.
+This next step is about: refactor + reskin + fill missing pieces to exactly match NewUIOF2AND5.png.
+
+2. Exact New UI Layout Mapping (from screenshot → code)
+
+Here I’ll treat the screenshot like a Figma file and describe exact structure + CSS idea.
+
+2.1 Global Layout & Theme
+
+Goal: Match the “soft pastel Canva-ish editor” look:
+
+Background of whole app:
+
+Soft gradient: light peach + light pink.
+
+Example CSS:
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: linear-gradient(135deg, #fde4cf 0%, #f8d4ff 40%, #ffe9d2 100%);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+
+Main grid layout under header:
+
+.app-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 320px;
+  gap: 16px;
+  padding: 12px 16px 16px 16px;
+}
+
+
+Left column: 260px → LeftSidebar
+
+Middle: center editor (Toolbar + CanvasArea)
+
+Right: RightFormatBar
+
+Common “card” style (you will reuse for left page list, canvas, background panel, etc):
+
+.card {
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+2.2 HeaderBar – top line with KVARTech logo + menus
+
+Visually in screenshot:
+
+Very top: pale bar, full width.
+
+Left: KVARTech logo (your colorful triangles).
+
+Center: “File, Resize, ↺, ↻, cloud icon”.
+
+Right: “Share” yellow pill, circular avatar labeled “MM”, small +.
+
+DOM structure:
+
+// src/components/layout/HeaderBar.jsx
+import kvarLogo from '../../assets/kvarlogo.png';
+
+const HeaderBar = () => {
+  return (
+    <header className="header-bar">
+      <div className="header-left">
+        <img src={kvarLogo} alt="KVARTech logo" className="header-logo" />
+      </div>
+
+      <div className="header-center">
+        <button className="header-menu-item">File</button>
+        <button className="header-menu-item">Resize</button>
+        <button className="header-icon-btn" title="Undo">↺</button>
+        <button className="header-icon-btn" title="Redo">↻</button>
+        <button className="header-icon-btn" title="Cloud save">☁</button>
+      </div>
+
+      <div className="header-right">
+        <button className="share-btn">Share</button>
+        <div className="profile-circle">MM</div>
+        <button className="add-user-btn">+</button>
+      </div>
+    </header>
+  );
+};
+export default HeaderBar;
+
+
+CSS idea:
+
+.header-bar {
+  height: 56px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.header-logo {
+  height: 32px;          /* nice size relative to bar */
+  object-fit: contain;
+}
+
+.header-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-menu-item {
+  border: none;
+  background: transparent;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: #444;
+  cursor: pointer;
+}
+.header-menu-item:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.header-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.share-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #ffd98f, #ffb269);
+  color: #523217;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: url('/path/to/avatar') center/cover no-repeat,
+              #333;
+  color: #fff;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-user-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+}
+
+
+Your current Header.jsx can be replaced by this and slightly adjusted.
+
+2.3 LeftSidebar – colored vertical rail + page list card
+
+In screenshot, left side has two main pieces:
+
+Vertical rail (hard colored buttons stacked):
+
+Blue “Design”
+
+Green “Elements”
+
+Yellow “Text”
+
+Orange “Brand”
+
+Rose “Uploads”
+
+Main sidebar card:
+
+Search bar on top, with “Search for images”
+
+Right small magnifier icon
+
+Below, subtle dropdown “All | Images”
+
+Below, list of rounded page cards with mini thumbnail preview and “Page n” label.
+
+2.3.1 Component skeleton
+// src/components/layout/LeftSidebar.jsx
+import { useDispatch, useSelector } from 'react-redux';
+import { setActiveLeftTab } from '../../app/slices/uiSlice';
+import PageList from '../panels/PageList';
+
+const LEFT_TABS = [
+  { id: 'design', label: 'Design' },
+  { id: 'elements', label: 'Elements' },
+  { id: 'text', label: 'Text' },
+  { id: 'brand', label: 'Brand' },
+  { id: 'uploads', label: 'Uploads' },
+];
+
+const LeftSidebar = () => {
+  const dispatch = useDispatch();
+  const activeTab = useSelector(s => s.ui.activeLeftTab);
+  const currentPageId = useSelector(s => s.editor.currentPageId);
+
+  return (
+    <aside className="left-sidebar">
+      {/* vertical rail */}
+      <div className="left-rail">
+        {LEFT_TABS.map((tab, index) => (
+          <button
+            key={tab.id}
+            className={`rail-btn rail-${tab.id} ${activeTab === tab.id ? 'active' : ''}`}
+            onClick={() => dispatch(setActiveLeftTab(tab.id))}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* main card */}
+      <div className="left-panel card">
+        <div className="search-row">
+          <input
+            className="search-input"
+            placeholder="Search for images"
+          />
+          <button className="search-icon-btn">🔍</button>
+        </div>
+
+        <div className="filter-row">
+          <button className="filter-pill">All | Innnges</button>
+          {/* you can fix spelling to “Images” in code even if UI text is a bit off */}
+        </div>
+
+        <PageList currentPageId={currentPageId} />
+      </div>
+    </aside>
+  );
+};
+
+export default LeftSidebar;
+
+2.3.2 CSS
+.left-sidebar {
+  display: flex;
+  gap: 10px;
+  height: 100%;
+}
+
+/* Left colored strip */
+
+.left-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rail-btn {
+  width: 60px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: none;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+  opacity: 0.9;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s;
+}
+
+.rail-btn.active {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.26);
+  opacity: 1;
+}
+
+.rail-design   { background: #7ec9ff; }
+.rail-elements { background: #8ad29b; }
+.rail-text     { background: #ffd977; }
+.rail-brand    { background: #f7a870; }
+.rail-uploads  { background: #e48ca8; }
+
+/* Main card */
+
+.left-panel {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-input {
+  flex: 1;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255,255,255,0.8);
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.search-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255,255,255,0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Filter */
+
+.filter-row {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.filter-pill {
+  border-radius: 999px;
+  border: none;
+  padding: 5px 10px;
+  background: rgba(255,255,255,0.9);
+  font-size: 12px;
+  color: #777;
+}
+
+/* Page list */
+
+.page-list {
+  margin-top: 4px;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.page-card {
+  width: 100%;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.9);
+  background: linear-gradient(90deg, #fdf3e7, #fbe7ff);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  cursor: pointer;
+}
+
+.page-card.active {
+  outline: 2px solid #ffa48a;
+}
+
+.page-thumbnail {
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+}
+
+.page-label {
+  font-size: 13px;
+  color: #5a4a3a;
+}
+
+2.3.3 PageList logic
+// src/components/panels/PageList.jsx
+import { useDispatch, useSelector } from 'react-redux';
+import { switchPageThunk } from '../../app/slices/editorThunks';
+
+const PageList = ({ currentPageId }) => {
+  const dispatch = useDispatch();
+  const pages = useSelector(s => s.editor.pages);
+
+  const handleSelect = (pageId) => {
+    dispatch(switchPageThunk(pageId));
+  };
+
+  return (
+    <div className="page-list">
+      {Array.from({ length: 14 }, (_, i) => i + 1).map((pageId) => (
+        <button
+          key={pageId}
+          className={`page-card ${pageId === currentPageId ? 'active' : ''}`}
+          onClick={() => handleSelect(pageId)}
+        >
+          <div className="page-thumbnail" />
+          <div className="page-label">Page {pageId}</div>
+        </button>
+      ))}
+    </div>
+  );
+};
+
+export default PageList;
+
+
+You already have similar logic in your Sidebar.jsx – this is just the “pretty” version.
+
+2.4 Toolbar – colored buttons row at top middle
+
+In screenshot:
+
+Pastel rectangular buttons in a single horizontal line.
+
+Order: Text (blue), Images (green), Video (beige), Marquee, Marquee, Marquee (three variants), Save Data (salmon), Duration (pink).
+
+Component
+// src/components/layout/Toolbar.jsx
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  addTextElementThunk,
+  addMarqueeElementThunk,
+  openFilePickerForImage,
+  openFilePickerForVideo,
+  saveAllPagesThunk,
+} from '../../app/slices/editorThunks';
+import { openDurationModal } from '../../app/slices/uiSlice';
+import { useRef } from 'react';
+
+const Toolbar = () => {
+  const dispatch = useDispatch();
+  const currentPageId = useSelector(s => s.editor.currentPageId);
+
+  const imageInputRef = useRef(null);
+  const videoInputRef = useRef(null);
+
+  const triggerImagePicker = () => imageInputRef.current?.click();
+  const triggerVideoPicker = () => videoInputRef.current?.click();
+
+  const onImageSelected = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    dispatch(openFilePickerForImage({ pageId: currentPageId, file }));
+    e.target.value = '';
+  };
+
+  const onVideoSelected = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    dispatch(openFilePickerForVideo({ pageId: currentPageId, file }));
+    e.target.value = '';
+  };
+
+  return (
+    <div className="toolbar-row">
+      {/* hidden inputs */}
+      <input
+        ref={imageInputRef}
+        type="file"
+        className="hidden-input"
+        accept="image/*"
+        onChange={onImageSelected}
+      />
+      <input
+        ref={videoInputRef}
+        type="file"
+        className="hidden-input"
+        accept="video/*"
+        onChange={onVideoSelected}
+      />
+
+      <button
+        className="tb-btn tb-text"
+        onClick={() => dispatch(addTextElementThunk(currentPageId))}
+      >
+        Text
+      </button>
+
+      <button className="tb-btn tb-images" onClick={triggerImagePicker}>
+        Images
+      </button>
+
+      <button className="tb-btn tb-video" onClick={triggerVideoPicker}>
+        Video
+      </button>
+
+      <button
+        className="tb-btn tb-marquee"
+        onClick={() => dispatch(addMarqueeElementThunk({ pageId: currentPageId, variant: 1 }))}
+      >
+        Marquee
+      </button>
+
+      <button
+        className="tb-btn tb-marquee"
+        onClick={() => dispatch(addMarqueeElementThunk({ pageId: currentPageId, variant: 2 }))}
+      >
+        Marquee
+      </button>
+
+      <button
+        className="tb-btn tb-marquee"
+        onClick={() => dispatch(addMarqueeElementThunk({ pageId: currentPageId, variant: 3 }))}
+      >
+        Marquee
+      </button>
+
+      <button className="tb-btn tb-save" onClick={() => dispatch(saveAllPagesThunk())}>
+        Save Data
+      </button>
+
+      <button className="tb-btn tb-duration" onClick={() => dispatch(openDurationModal())}>
+        Duration
+      </button>
+    </div>
+  );
+};
+
+export default Toolbar;
+
+CSS
+.toolbar-row {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.7);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+  margin-bottom: 10px;
+}
+
+.tb-btn {
+  border: none;
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.tb-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+}
+
+/* Color mapping as close as screenshot */
+
+.tb-text {
+  background: #9ed5ff;
+  color: #134a7c;
+}
+
+.tb-images {
+  background: #bfe8c3;
+  color: #285c33;
+}
+
+.tb-video {
+  background: #f6e3b6;
+  color: #7b5c1a;
+}
+
+.tb-marquee {
+  background: #f9d8a5;
+  color: #7a4b19;
+}
+
+.tb-save {
+  background: #f9a6a7;
+  color: #74202d;
+}
+
+.tb-duration {
+  background: #f5a3c3;
+  color: #742541;
+}
+
+.hidden-input {
+  display: none;
+}
+
+2.5 CanvasArea – header + canvas + bottom “Background Properties” card
+
+In screenshot:
+
+Top label: Editing Screen Page 1 (720x1280) centered above white canvas.
+
+Canvas: large white rounded rectangle with slight drop shadow.
+
+Bottom big pill card: left color wheel, right text: “Background Properties” + color input + file input.
+
+Component
+// src/components/layout/CanvasArea.jsx
+import { useSelector, useDispatch } from 'react-redux';
+import Canvas from '../canvas/Canvas';
+import BackgroundPanel from './BackgroundPanel';
+import { getScreenDimensions } from '../../utils/constants';
+
+const CanvasArea = () => {
+  const dispatch = useDispatch();
+  const currentPageId = useSelector(s => s.editor.currentPageId);
+  const page = useSelector(s => s.editor.pages[currentPageId]);
+
+  const { width, height } = getScreenDimensions(page.screenResolution);
+
+  return (
+    <div className="canvas-area">
+      <div className="canvas-header-text">
+        Editing Screen Page {currentPageId} ({page.screenResolution})
+      </div>
+
+      <div className="canvas-wrapper card">
+        <Canvas width={width} height={height} />
+      </div>
+
+      <BackgroundPanel
+        backgroundColor={page.backgroundColor}
+        backgroundImage={page.backgroundImage}
+      />
+    </div>
+  );
+};
+
+export default CanvasArea;
+
+CSS
+.canvas-area {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.canvas-header-text {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: #3b3023;
+  margin-top: 4px;
+}
+
+/* Outer card just gives padding & nice frame */
+
+.canvas-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 26px;
+}
+
+/* Actual canvas element is styled inside Canvas.jsx */
+
+Canvas component (visual style only)
+
+You already have Draggable + Resizable + element rendering. We just change the container styling:
+
+// src/components/canvas/Canvas.jsx
+const Canvas = ({ width, height }) => {
+  const dispatch = useDispatch();
+  const currentPageId = useSelector(s => s.editor.currentPageId);
+  const page = useSelector(s => s.editor.pages[currentPageId]);
+  const { elements, backgroundColor, backgroundImage } = page;
+
+  const handleEmptyClick = (e) => {
+    if (e.target.dataset.role === 'canvas') {
+      dispatch(setSelectedElement(null));
+    }
+  };
+
+  return (
+    <div
+      className="canvas"
+      style={{
+        width,
+        height,
+        backgroundColor,
+        backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
+      }}
+      data-role="canvas"
+      onMouseDown={handleEmptyClick}
+    >
+      {/* render CanvasElement components sorted by zIndex */}
+    </div>
+  );
+};
+export default Canvas;
+
+.canvas {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.14);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(255,255,255,0.9);
+}
+
+2.6 BackgroundPanel – color wheel + “Choose File”
+
+Screenshot shows:
+
+Big rounded horizontal card at bottom.
+
+Left: color wheel image.
+
+Right: text: “Background Properties”, then:
+
+“Background Color:” with small rainbow dot
+
+“Change Background Image:” then Choose File button + “No file chosen”.
+
+Component
+// src/components/layout/BackgroundPanel.jsx
+import { useDispatch, useSelector } from 'react-redux';
+import { setBackgroundColor, setBackgroundImage } from '../../app/slices/editorSlice';
+import { useRef } from 'react';
+
+const BackgroundPanel = ({ backgroundColor, backgroundImage }) => {
+  const dispatch = useDispatch();
+  const currentPageId = useSelector(s => s.editor.currentPageId);
+  const fileInputRef = useRef(null);
+
+  const handleColorChange = (e) => {
+    dispatch(setBackgroundColor({ pageId: currentPageId, color: e.target.value }));
+  };
+
+  const triggerFile = () => fileInputRef.current?.click();
+
+  const onFileSelected = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      dispatch(setBackgroundImage({ pageId: currentPageId, dataUrl: ev.target.result }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="background-panel card">
+      <div className="bg-color-wheel">
+        {/* This can be an SVG image of a color wheel, or CSS gradient circle */}
+        <div className="bg-color-wheel-inner" />
+      </div>
+
+      <div className="bg-props-text">
+        <h3>Background Properties</h3>
+
+        <div className="bg-prop-row">
+          <span>Background Color:</span>
+          <input
+            type="color"
+            value={backgroundColor}
+            onChange={handleColorChange}
+            className="bg-color-input"
+          />
+        </div>
+
+        <div className="bg-prop-row">
+          <span>Change Background Image:</span>
+          <div className="bg-file-row">
+            <button className="choose-file-btn" onClick={triggerFile}>
+              Choose File
+            </button>
+            <span className="file-label">
+              {backgroundImage ? 'Image selected' : 'No file chosen'}
+            </span>
+          </div>
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden-input"
+          onChange={onFileSelected}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default BackgroundPanel;
+
+CSS
+.background-panel {
+  display: flex;
+  align-items: center;
+  padding: 16px 24px;
+  margin-top: 8px;
+}
+
+.bg-color-wheel {
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24px;
+}
+
+.bg-color-wheel-inner {
+  width: 120px;
+  height: 120px;
+  border-radius: 999px;
+  background: conic-gradient(
+    red, yellow, lime, cyan, blue, magenta, red
+  );
+  box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.bg-props-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #3b3023;
+}
+
+.bg-props-text h3 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.bg-prop-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.bg-color-input {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.bg-file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.choose-file-btn {
+  border-radius: 8px;
+  padding: 6px 10px;
+  border: none;
+  background: linear-gradient(135deg, #e0fbff, #f2c39b);
+  cursor: pointer;
+}
+
+.file-label {
+  font-size: 13px;
+  color: #777;
+}
+
+2.7 RightFormatBar – text formatting controls
+
+Screenshot: right side has a horizontal row of pill buttons (font color, underline, alignment, bullet, etc.). To keep it manageable, start with:
+
+Font family dropdown
+
+Font size input
+
+Color picker
+
+Bold / italic / underline
+
+Align left / center / right
+
+Component
+// src/components/layout/RightFormatBar.jsx
+import { useDispatch, useSelector } from 'react-redux';
+import { updateElement } from '../../app/slices/editorSlice';
+
+const RightFormatBar = () => {
+  const dispatch = useDispatch();
+  const currentPageId = useSelector(s => s.editor.currentPageId);
+  const selectedElementId = useSelector(s => s.editor.selectedElementId);
+  const element = useSelector(s =>
+    s.editor.pages[currentPageId]?.elements.find(el => el.id === selectedElementId)
+  );
+
+  if (!element || element.type !== 'text') {
+    return (
+      <aside className="right-bar card right-bar-empty">
+        <p>Select a text element to edit</p>
+      </aside>
+    );
+  }
+
+  const patch = (changes) => {
+    dispatch(
+      updateElement({
+        pageId: currentPageId,
+        elementId: element.id,
+        patch: changes,
+      })
+    );
+  };
+
+  return (
+    <aside className="right-bar card">
+      <div className="format-group">
+        <label>Font</label>
+        <select
+          value={element.fontFamily}
+          onChange={(e) => patch({ fontFamily: e.target.value })}
+        >
+          <option value="Arial">Arial</option>
+          <option value="Roboto">Roboto</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Times New Roman">Times New Roman</option>
+        </select>
+      </div>
+
+      <div className="format-group">
+        <label>Size</label>
+        <input
+          type="number"
+          value={element.fontSize}
+          min={8}
+          max={200}
+          onChange={(e) => patch({ fontSize: Number(e.target.value) })}
+        />
+      </div>
+
+      <div className="format-row">
+        <button
+          className={`fmt-btn ${element.fontWeight === 'bold' ? 'active' : ''}`}
+          onClick={() =>
+            patch({ fontWeight: element.fontWeight === 'bold' ? 'normal' : 'bold' })
+          }
+        >
+          B
+        </button>
+        <button
+          className={`fmt-btn ${element.fontStyle === 'italic' ? 'active' : ''}`}
+          onClick={() =>
+            patch({ fontStyle: element.fontStyle === 'italic' ? 'normal' : 'italic' })
+          }
+        >
+          I
+        </button>
+        <button className="fmt-btn">U</button>
+      </div>
+
+      <div className="format-row">
+        <button
+          className={`fmt-btn ${element.textAlign === 'left' ? 'active' : ''}`}
+          onClick={() => patch({ textAlign: 'left' })}
+        >
+          ⯇
+        </button>
+        <button
+          className={`fmt-btn ${element.textAlign === 'center' ? 'active' : ''}`}
+          onClick={() => patch({ textAlign: 'center' })}
+        >
+          ≡
+        </button>
+        <button
+          className={`fmt-btn ${element.textAlign === 'right' ? 'active' : ''}`}
+          onClick={() => patch({ textAlign: 'right' })}
+        >
+          ⯈
+        </button>
+      </div>
+
+      <div className="format-group">
+        <label>Color</label>
+        <input
+          type="color"
+          value={element.color}
+          onChange={(e) => patch({ color: e.target.value })}
+        />
+      </div>
+    </aside>
+  );
+};
+
+export default RightFormatBar;
+
+CSS
+.right-bar {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.right-bar-empty {
+  font-size: 14px;
+  color: #777;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.format-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.format-group label {
+  font-size: 13px;
+  color: #666;
+}
+
+.format-group input,
+.format-group select {
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(0,0,0,0.08);
+  font-size: 13px;
+  outline: none;
+  background: rgba(255,255,255,0.9);
+}
+
+.format-row {
+  display: flex;
+  gap: 6px;
+}
+
+.fmt-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255,255,255,0.9);
+  cursor: pointer;
+  font-size: 14px;
+}
+.fmt-btn.active {
+  background: #ffd6b2;
+}
+
+3. Step-by-Step “From Your Current App → New UI” Plan
+
+You already have logic. This is about refactor and skin. Here’s a concrete order you can follow.
+
+Step 1 – Split your current Home.jsx into layout components
+
+Right now Home.jsx = header + sidebar + canvas + properties.
+You want:
+
+AppShell.jsx
+
+HeaderBar.jsx
+
+LeftSidebar.jsx
+
+Toolbar.jsx
+
+CanvasArea.jsx
+
+RightFormatBar.jsx
+
+Implementation:
+
+Create AppShell.jsx:
+
+// src/components/layout/AppShell.jsx
+import HeaderBar from './HeaderBar';
+import LeftSidebar from './LeftSidebar';
+import Toolbar from './Toolbar';
+import CanvasArea from './CanvasArea';
+import RightFormatBar from './RightFormatBar';
+
+const AppShell = () => {
+  return (
+    <div className="app-shell">
+      <HeaderBar />
+      <div className="app-body">
+        <LeftSidebar />
+        <main className="center-area">
+          <Toolbar />
+          <CanvasArea />
+        </main>
+        <RightFormatBar />
+      </div>
+    </div>
+  );
+};
+export default AppShell;
+
+
+Replace Home.jsx render with simply <AppShell /> and move editor logic into Redux slices & thunks as planned.
+
+In your Home.jsx, gradually extract:
+
+The elements, selectedElement, currentPage, backgroundColor, etc. → into editorSlice.
+
+The add text / image / video / marquee functions → into thunks used by Toolbar.
+
+The saveDataToJson logic → into saveAllPagesThunk.
+
+Step 2 – Implement Redux shape exactly like spec
+
+You mostly already have TempSlice but this is how to align with PageState:
+
+// editorSlice.js (rough illustration)
+const initialPage = (id) => ({
+  id,
+  elements: [],
+  backgroundColor: '#ffffff',
+  backgroundImage: null,
+  screenResolution: '720x1280',
+  durationSec: 5,
+});
+
+const editorSlice = createSlice({
+  name: 'editor',
+  initialState: {
+    currentPageId: 1,
+    pages: {
+      1: initialPage(1),
+      2: initialPage(2),
+      // ...
+      14: initialPage(14),
+    },
+    selectedElementId: null,
+    isDirty: false,
+  },
+  reducers: {
+    setCurrentPage(state, action) { /* ... */ },
+    setPages(state, action) { /* ... */ },
+    addElement(state, action) { /* ... */ },
+    updateElement(state, action) { /* ... */ },
+    deleteElement(state, action) { /* ... */ },
+    setBackgroundColor(state, action) { /* ... */ },
+    setBackgroundImage(state, action) { /* ... */ },
+    setDuration(state, action) { /* ... */ },
+    setSelectedElement(state, action) { /* ... */ },
+  },
+});
+
+
+Wire this into your existing store (store.js) instead of TempSlice or alongside, then migrate piece by piece.
+
+Step 3 – Wire layout → logic gradually
+
+Toolbar:
+
+Wire Text button to your existing handleAddText logic but moved into thunk.
+
+For now, you can just call your old function inside Home and pass them as props to Toolbar. Then later fully move to Redux thunks.
+
+Canvas:
+
+Move your renderElements() logic from Home.jsx into Canvas + CanvasElement.
+
+Use useSelector inside to read from editor.pages[currentPageId].elements.
+
+Element selection → RightFormatBar:
+
+Move selectedElementId state into Redux.
+
+On element click, dispatch setSelectedElement(id).
+
+RightFormatBar reads selectedElement via selectors.
+
+Page switching:
+
+Replace your simple onPageSwitch with a thunk that:
+
+saves current page to IndexedDB
+
+loads next page from IndexedDB
+
+updates Redux currentPageId.
+
+Step 4 – Apply all CSS to match screenshot
+
+Add layout.css, header.css, sidebar.css, toolbar.css, canvas.css, rightbar.css, background.css.
+
+Move the exact styles described above into these files.
+
+Adjust paddings, gaps until visually you feel “this IS that screenshot”.
+
+Step 5 – Duration modal + preview
+
+You already have AddDurationModal and DurationModal. Adapt them to use the new uiSlice flags.
+
+Implement PreviewModal.jsx:
+
+Use the same Canvas but read-only (no drag, no resize).
+
+Auto-switch pages using setTimeout with durationSec.
+
+Step 6 – Export/import
+
+Use your saveDataToJson and getDataForPage logic but extended to whole pages object.
+
+Add an “Export” option under “File” menu (or you can add Export/Import under File dropdown later).
+
+4. TL;DR: What to actually do next, practically
+
+If you want a very direct next action list:
+
+Create layout components (AppShell, HeaderBar, LeftSidebar, Toolbar, CanvasArea, RightFormatBar, BackgroundPanel) and copy the JSX+CSS above.
+
+In Home.jsx, for now just:
+
+const Home = () => <AppShell />;
+
+
+Gradually move your existing logic from Home.jsx to:
+
+editorSlice (state)
+
+editorThunks (add element, save, load)
+
+Canvas / CanvasElement (render/drag/resize)
+
+Replace old header + sidebar UI with the new pastel design classes.
+
+Keep opening your screenshot and your browser side-by-side and tweak CSS until they match.
+
+If you want, in the next message you can paste just your current Home.jsx (latest version) and I can:
+
+Break it into these components for you,
+
+Write the exact editorSlice code adapted to your current element shape,
+
+Or write a final “mega prompt” text that you can feed to another AI to auto-generate the project.
+
+For now, this gives you a very detailed, section-by-section map from:
+
+screenshot → components → CSS → hooking into your existing logic.

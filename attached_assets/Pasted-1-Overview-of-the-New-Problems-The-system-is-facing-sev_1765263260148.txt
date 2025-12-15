@@ -1,0 +1,205 @@
+1. Overview of the New Problems
+
+The system is facing several critical issues that break workflow and prevent the user from designing screens correctly. These issues affect image resizing, marquee text input, menu field operations, dynamic preview behavior, video visibility, and the accuracy of screen-size rendering. The system is not responding correctly to user selections and does not display the actual screen size of the selected page. Instead, it shows a set of three static preset sizes, which is incorrect and causes confusion during editing.
+
+All of these problems need to be fixed so that the editor behaves dynamically, uses correct data from the selected page, and allows full editing of images, marquee text, and videos without errors.
+
+2. Image Resizing Does Not Work
+
+One major issue is that image resizing inside the editor is not functioning properly. When the user selects an image and tries to resize it (either using drag handles or numeric input fields), the system does not update the width or height. The image remains stuck at its current size, making it impossible to adjust to the user’s desired dimensions.
+
+This problem may be caused by:
+
+Missing event bindings for resize
+
+Incorrect state updates
+
+CSS preventing scaling
+
+Transformer not applied to image nodes
+
+Preview ignoring updated width/height values
+
+Expected behavior:
+
+When the user drags the corners of an image, it should resize smoothly.
+
+The editor must update width and height in real time.
+
+The image must maintain aspect ratio only when the user chooses to lock ratio.
+
+The preview should immediately reflect the resized image.
+
+3. Marquee Text Cannot Be Added
+
+The marquee system is also broken. When the user selects the marquee element and tries to add text inside its input field (in the menu sidebar), the text does not appear on the screen. The input box allows typing, but the marquee element in the editor does not update and remains empty or unchanged.
+
+Possible causes:
+
+Data binding between input field and marquee element is missing
+
+Component state is not updating
+
+Props not passed to the marquee renderer
+
+JSON structure for marquee element is incorrect
+
+Marquee element not re-rendering on text change
+
+Expected behavior:
+
+User types marquee text into the menu panel
+
+Marquee element updates instantly
+
+Preview scrolls the text smoothly
+
+Text changes are saved to JSON
+
+4. Menu Field Input Not Working
+
+Inside the menu panel, some input fields do not allow values to be added. When the user tries to update properties—especially marquee text, input fields, or other content fields—the menu panel blocks the update, or saves nothing.
+
+This means:
+
+Data binding is broken
+
+Controlled inputs are not connected to state
+
+The editor is not reading from or writing to the correct element
+
+Expected behavior:
+
+Any text or property typed in the menu panel should immediately update the selected element
+
+The editor should reflect the changes visually
+
+The values should be stored permanently for the selected page
+
+5. Video Not Showing on First Click
+
+Another problem is that when the user clicks on the screen or selects a video element, the video does not load or display immediately. Instead, the user may need to click multiple times, or switch pages, before the video becomes visible.
+
+Possible reasons:
+
+Incorrect z-index
+
+Video not mounted on first render
+
+Preview container refreshing incorrectly
+
+Lazy loading failing
+
+Initial state mismatch
+
+Expected behavior:
+
+Video should load and render instantly when the page is opened
+
+Clicking the screen or element should not be required
+
+Preview should accurately display the video frame or placeholder
+
+6. Preview Showing 3 Different Screen Sizes Instead of the Actual Size
+
+This is one of the biggest problems.
+When the user clicks the screen or opens the preview, instead of showing the actual screen size of the selected page, the preview shows three default screen sizes. These appear as generic templates instead of the real page’s resolution.
+
+This is incorrect, because:
+
+Every page has its own screen size
+
+The editor must display the exact size the user chose
+
+Showing default presets breaks accuracy and confuses editing
+
+Cause:
+
+Preview engine uses global default sizes
+
+It ignores the selected page's stored width and height
+
+Incorrect rendering logic loads preset templates instead of actual data
+
+Expected behavior:
+
+When user clicks a page, preview must show ONLY the selected page’s screen size
+
+No presets should appear
+
+Preview should match the page’s saved resolution exactly
+
+7. Preview Not Using Current Screen Size of Selected Page
+
+Even when a page has a custom size (example: 1920×1080), the preview does NOT display that size. Instead, it shows some other default size.
+
+This breaks:
+
+Element alignment
+
+Pixel accuracy
+
+Drag and drop placement
+
+Text fitting
+
+Video scaling
+
+Overall layout consistency
+
+Expected behavior:
+
+When a page is selected, preview must use:
+
+page.screenWidth  
+page.screenHeight
+
+
+All elements must render inside that canvas
+
+Scaling must be accurate
+
+No default templates should load
+
+8. Fix Required: Show Only the Current Page's Screen Size
+
+When the user selects a page, the editor must load ONLY that page’s screen size, not the 3 preset options.
+
+Correct behavior:
+
+✔ 1. User selects a page
+✔ 2. System loads page JSON
+✔ 3. Preview canvas uses the exact width & height stored for that page
+✔ 4. The user sees the correct screen without presets
+✔ 5. All elements appear exactly where they were placed
+9. Final Summary of Fixes Needed
+
+A proper fix must address:
+
+🔧 Image resizing
+
+Should resize smoothly and accurately.
+
+🔧 Marquee text input
+
+Must display text added in menu fields.
+
+🔧 Menu panel input fields
+
+Must update selected elements immediately.
+
+🔧 Video visibility
+
+Video should load instantly when page opens.
+
+🔧 Remove 3 default screen sizes
+
+Only show the selected page’s resolution.
+
+🔧 Use the actual page screen size in preview
+
+Preview must match the page’s real screen size every time.
+
+🔧 Dynamic rendering
+
+Everything must update immediately and accurately.

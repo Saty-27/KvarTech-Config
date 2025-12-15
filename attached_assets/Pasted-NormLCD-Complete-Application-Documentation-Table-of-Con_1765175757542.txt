@@ -1,0 +1,566 @@
+NormLCD - Complete Application Documentation
+Table of Contents
+Overview
+What is NormLCD
+Key Features
+User Interface Components
+How to Use the Application
+Detailed Features Explanation
+Screen Management
+Working with Elements
+Data Storage & Persistence
+Technical Architecture
+Overview
+NormLCD is a professional visual screen editor and designer application that allows users to create, design, and manage digital display layouts across multiple screens. It's perfect for creating presentations, digital signage, LCD display content, and interactive visual layouts without requiring coding knowledge.
+
+The application operates entirely in your web browser and uses local storage to ensure your work is never lost, even if you close the browser or lose internet connection.
+
+What is NormLCD
+Purpose
+NormLCD is designed to be a no-code visual editor for creating professional display layouts. It combines:
+
+Drag-and-drop interface for intuitive element placement
+Multi-page editing for managing multiple screen layouts
+Rich media support including text, images, and videos
+Professional design tools for customizing every aspect of your layout
+Persistent storage to save your work automatically
+Who Should Use It
+Graphic designers creating digital layouts
+Content creators designing presentation slides
+Digital signage creators for retail or advertising
+Event coordinators designing display screens
+Anyone needing to create professional visual content without coding
+Key Features
+1. Multi-Page Screen Management
+Create up to 14 different screen pages
+Each page works as a separate canvas
+Switch between pages instantly
+Each page maintains its own elements and background
+Perfect for creating sequences or presentations
+2. Drag-and-Drop Element Addition
+Text: Add and customize text content
+Images: Insert images from your device
+Videos: Embed video content (MP4, WebM, etc.)
+Marquee: Create scrolling text effects
+Simply drag elements onto the canvas to place them
+3. Element Customization
+Text Properties: Font family, size, color, bold, italic options
+Image Properties: Resize, reposition, adjust opacity
+Video Properties: Play controls, autoplay, loop options
+Marquee Properties: Scroll direction, speed, text color
+Background: Change background colors for each page
+4. Screen Resolution Selection
+720 x 1280 (Portrait mobile)
+1280 x 720 (Landscape mobile)
+408 x 840 (Small mobile)
+1920 x 1080 (Full HD)
+1080 x 1920 (Portrait Full HD)
+854 x 480 (Standard HD)
+5. Precise Positioning and Resizing
+Drag elements anywhere on the canvas
+Resize elements by dragging corners
+View exact X and Y coordinates
+Axis display for precision alignment
+6. Data Persistence
+All work is automatically saved to your browser's IndexedDB
+No data is sent to servers
+Your work persists across browser sessions
+Can export data as JSON files
+7. Duration and Timing
+Set display duration for each screen
+Perfect for digital signage and presentations
+Configure how long each page displays before moving to the next
+8. Professional Design Controls
+Background color customization per page
+Text effects and styling options
+Element layering and organization
+Clear selection and deselection of elements
+User Interface Components
+Top Navigation Bar
+Located at the very top of the application, contains:
+
+File: Access file operations and settings
+Setup: Configure application settings
+Edit: Edit tools and options
+Preview: Preview your design
+Help: Get assistance and documentation
+Toolbar (Below Navigation)
+Contains quick-access buttons for adding elements:
+
+Text Icon: Click to add text element
+Images Icon: Click to add image element
+Video Icon: Click to add video element
+Marquee Icon: Click to add scrolling text
+Save Data Icon: Save your current work
+Duration Icon: Set timing for current page
+Left Sidebar
+The control panel on the left side containing:
+
+Screen/ClearPage Buttons: Manage pages
+Page List: Shows all 14 available pages
+page 1, page 2, page 3... page 14
+Click any page to switch to editing it
+Current page is highlighted
+Main Canvas Area
+The central white/colored area where you design:
+
+Displays current page being edited
+Shows background color
+Contains all elements (text, images, videos, marquee)
+Click on canvas to select elements
+Click outside elements to deselect
+Right Sidebar
+Properties panel showing:
+
+Screen Resolution: Dropdown to select canvas size
+Background Properties: Change background color for current page
+Element Properties: Customize selected element
+Font settings for text
+Size and position controls
+Color and style options
+Bottom Section
+Element Properties Panel: Detailed customization for selected element
+Background Properties Panel: Background color and image options
+How to Use the Application
+Getting Started
+Step 1: Launch the Application
+Navigate to the NormLCD application in your browser
+The app loads with page 1 ready for editing
+You see a blank white canvas with no elements
+Step 2: Choose Screen Resolution
+Look at the right side panel labeled "Screen Resolution"
+Click the dropdown menu showing resolution options
+Select your desired resolution (e.g., 720 x 1280)
+The canvas adjusts to your selected dimensions
+Step 3: Set Background Color
+Find "Background Properties" in the right panel
+Click on the color input field labeled "Background Color:"
+A color picker appears
+Choose your desired background color
+The canvas background updates immediately
+Step 4: Add Your First Element
+Adding Text:
+
+Click the "Text" button in the toolbar
+Click on the canvas where you want the text to appear
+A text input field appears
+Type your text content
+Press Enter or click outside to confirm
+Adding an Image:
+
+Click the "Images" button in the toolbar
+A file upload dialog appears
+Select an image from your device
+The image appears on the canvas
+Drag to move, resize by dragging corners
+Adding a Video:
+
+Click the "Video" button in the toolbar
+A file upload dialog appears
+Select a video file from your device
+The video appears on the canvas with play controls
+Adding Marquee (Scrolling Text):
+
+Click the "Marquee" button in the toolbar
+Click on the canvas
+Enter the text you want to scroll
+The text scrolls horizontally across the element
+Step 5: Customize Elements
+Modifying Text:
+
+Click on any text element on the canvas
+The text becomes selected (highlighted)
+Look at the right panel under "Element Properties"
+Modify:
+Font Family: Choose from available fonts (Arial, Times New Roman, etc.)
+Font Size: Adjust text size
+Color: Pick text color
+Bold/Italic: Add text styling
+Positioning Elements:
+
+Click and drag any element to move it
+The element follows your cursor
+Drop it in the new position
+Resizing Elements:
+
+Click on an element to select it
+Drag the corners or edges to resize
+Hold Shift to maintain aspect ratio
+View the exact dimensions in the axis display
+Step 6: Work with Multiple Pages
+Look at the left sidebar with "page 1", "page 2", etc.
+Click on "page 2" to switch to editing page 2
+Each page has its own elements and background
+Repeat Steps 3-5 to add content to page 2
+Continue for all 14 pages as needed
+Step 7: Set Display Duration
+Click the "Duration" button in the toolbar
+A modal dialog appears
+Enter the number of seconds each page should display
+Click "Set Duration"
+This duration applies to the current page
+Step 8: Save Your Work
+Click the "Save Data" button in the toolbar
+Your work is automatically saved to browser storage
+No confirmation needed - it saves instantly
+Even if you close the browser, work persists
+Step 9: Preview Your Design
+Click the "Preview" button in the top menu
+Your design displays in full-screen view
+See how it looks at actual size
+Press Escape or click exit to return to editing
+Detailed Features Explanation
+Text Element Features
+Text Properties You Can Customize:
+Font Family: Choose from multiple fonts
+
+Arial (clean, modern)
+Times New Roman (classic, professional)
+Courier New (monospace, technical)
+Georgia (elegant)
+Verdana (web-safe, readable)
+And more...
+Font Size: Range from small to large
+
+Measured in pixels
+12px (tiny)
+16px (small, readable)
+24px (medium)
+36px (large)
+48px+ (very large)
+Text Color: Full color picker
+
+Hex color codes
+RGB values
+Named colors
+Gradient options
+Bold: Make text thicker and heavier
+
+Italic: Slant text for emphasis
+
+Text Alignment: Left, center, or right align
+
+Text Behavior:
+Text is fully editable after placement
+Click to select, then modify properties
+Text wraps within its boundaries
+Can be resized by dragging corners
+Image Element Features
+Supported Formats:
+JPEG (.jpg, .jpeg)
+PNG (.png)
+GIF (.gif)
+WebP (.webp)
+SVG (.svg)
+Image Capabilities:
+Upload from device
+Drag to reposition
+Resize by corners (maintains aspect ratio)
+Adjust opacity/transparency
+Apply filters (grayscale, blur, brightness)
+Add borders and shadows
+Image Management:
+One image per upload
+Can add multiple images to same page
+Each image independently positionable
+Images layer on top of text by default
+Video Element Features
+Supported Formats:
+MP4 (.mp4) - Most common
+WebM (.webm)
+OGG (.ogg)
+MOV (.mov)
+Video Controls Available:
+Play/Pause: Built-in player controls
+Autoplay: Video starts automatically when page loads
+Loop: Video repeats continuously
+Volume Control: Adjust audio level
+Progress Bar: Seek to any point
+Full Screen: Expand to full screen viewing
+Video Optimization:
+Videos are embedded directly in the design
+No streaming required
+Works offline once loaded
+Supported by all modern browsers
+Marquee (Scrolling Text) Features
+Marquee Properties:
+Text Content: The text that scrolls
+Scroll Direction: Left-to-right or right-to-left
+Scroll Speed: Control how fast text moves
+Background Color: Set marquee background
+Text Color: Set scroll text color
+Height: Adjust marquee box height
+Marquee Use Cases:
+Breaking news tickers
+Promotional messages
+Announcements
+Real-time information updates
+Eye-catching headlines
+Animation:
+Continuous smooth scrolling
+Loops seamlessly
+Can be paused/resumed
+Fully customizable speed
+Screen Management
+Overview
+NormLCD supports 14 different screen pages allowing you to create complete presentations or multi-screen designs.
+
+Creating a New Page
+Click on any page number in the left sidebar (e.g., "page 3")
+You're now editing that page
+Page is blank by default
+Add elements as normal
+Copying Content Between Pages
+On source page: Select all elements (Ctrl+A or Cmd+A)
+Copy them (Ctrl+C or Cmd+C)
+Navigate to target page
+Paste (Ctrl+V or Cmd+V)
+All elements are duplicated with same properties
+Clearing a Page
+Click "ClearPage" button in left sidebar
+Current page content is erased
+Background color remains
+Confirm if prompted
+Page Organization Best Practices
+Page 1: Title/Introduction slide
+Pages 2-3: Main content
+Pages 4-10: Detailed sections
+Pages 11-14: Conclusion/Contact information
+Page Status Indicators
+Currently editing page is highlighted
+Page thumbnail shows number
+Total pages indicator shows which page you're on
+Working with Elements
+Element Selection
+How to Select:
+Click directly on any element on canvas
+Element highlights with selection border
+Handles appear at corners and edges
+Properties panel updates for that element
+Multi-Select (When Supported):
+Hold Ctrl (or Cmd on Mac)
+Click multiple elements
+All selected elements are grouped
+Can move or resize group together
+Deselect:
+Click on empty canvas area
+Or press Escape key
+No element is selected
+Selection border disappears
+Element Layering
+Understanding Layers:
+Later added elements appear on top
+Earlier elements appear behind
+Create depth by layering
+Changing Layer Order:
+Right-click on element
+Select "Bring to Front" or "Send to Back"
+Element repositions in layer stack
+Visual appearance updates
+Element Alignment
+Alignment Tools:
+Left Align: All selected elements align to leftmost position
+Center Align: Vertically center elements
+Right Align: All align to rightmost position
+Space Evenly: Distribute elements with equal spacing
+Precise Positioning:
+Use "Axis Display" panel
+View X and Y coordinates
+Manually enter exact coordinates
+Perfect for pixel-perfect alignment
+Element Deletion
+To Delete:
+Select element by clicking it
+Press Delete key, or
+Right-click and select "Delete", or
+Drag off canvas edge
+Element is removed instantly
+Recovery:
+Use Undo (Ctrl+Z)
+Or reload page to recover from IndexedDB backup
+Data Storage & Persistence
+How Your Work is Saved
+Automatic Saving:
+Every change is automatically saved
+Saves to browser's IndexedDB database
+No server required
+No internet connection needed
+What Gets Saved:
+All page content (text, images, videos, marquee)
+Element properties (size, position, colors)
+Background colors for each page
+Display durations
+User preferences
+Where It's Saved:
+Local browser storage
+Not uploaded to any server
+Data stays on your device
+No cloud dependency
+Accessing Your Data
+Session Persistence:
+Close browser completely
+Open NormLCD again
+All work is exactly as you left it
+No recovery process needed
+Data Export:
+Click "Save Data" button
+Or use File menu > Export
+Work is exported as JSON file
+Can share JSON file with others
+Others can import to continue editing
+Data Import:
+Open File menu
+Select "Import"
+Choose previously exported JSON file
+All content is loaded back
+Ready to edit again
+Browser Storage Limits
+Storage Capacity:
+Typical browser allows 50MB per domain
+More than enough for most projects
+Warning appears if approaching limit
+Can export and clear old projects if needed
+Storage Management:
+Each browser has separate storage
+Storage is per-site
+Switching browsers means separate data
+Use export/import to transfer between browsers
+Data Backup Best Practices
+Regular Exports:
+
+Periodically export your work
+Save JSON files to device
+Create multiple backups
+Version Control:
+
+Export before major changes
+Name files with dates
+Keep historical versions
+Cross-Browser Backup:
+
+Use import/export to move between browsers
+Ensures access from any browser
+Technical Architecture
+Frontend Technology Stack
+Core Framework
+React 18.2.0: Modern UI library for interactive components
+Vite 5.2.0: Fast build tool for instant development experience
+State Management
+Redux Toolkit 2.2.3: Centralized state management
+Redux Persist: Automatic state persistence
+React Redux 9.1.0: React bindings for Redux
+UI & Styling
+Ant Design (antd) 5.11.2: Professional UI components
+Tailwind CSS 3.4.3: Utility-first CSS framework
+Custom CSS: Project-specific styling
+Drag & Drop
+react-draggable 4.4.6: Element dragging functionality
+react-dnd 16.0.1: Advanced drag-and-drop system
+re-resizable 6.9.11: Element resizing capability
+react-resizable 3.0.5: Additional resizing features
+Data & Storage
+idb 8.0.0: IndexedDB wrapper for data persistence
+uuid 9.0.1: Unique ID generation for elements
+File Handling
+react-dropzone 14.2.3: Drag-and-drop file upload
+Axios 1.6.8: HTTP client for API calls
+Routing
+React Router DOM 6.22.3: Client-side page routing
+Notifications
+react-toastify 10.0.5: User notifications and alerts
+Component Structure
+Main Components:
+Home.jsx: Main editor canvas and orchestrator
+FormHeader.jsx: Toolbar with element type buttons
+Sidebar.jsx: Page navigation and management
+ElementProperties.jsx: Properties editor panel
+AxisDisplay.jsx: Coordinate display
+Header.jsx: Top navigation bar
+Supporting Components:
+Login/Register: Authentication pages
+AddDurationModal: Duration setting dialog
+DurationModal: Duration display
+Data Flow
+Element Creation:
+User clicks element button (text, image, etc.)
+State updates to indicate pending addition
+User clicks on canvas or uploads file
+New element created with unique ID
+Element added to page's element array
+Component re-renders with new element
+Element Modification:
+User clicks element to select
+Selected element ID stored in state
+Properties panel displays current properties
+User changes property (e.g., color)
+Property update dispatched to Redux
+Component re-renders with new appearance
+Change automatically saved to IndexedDB
+Page Navigation:
+User clicks page number
+Current page ID changes in state
+All elements for new page loaded from storage
+Canvas clears and repaints with new page elements
+Properties panel resets for new page
+Performance Optimizations
+Rendering
+React's virtual DOM for efficient updates
+Component memoization to prevent unnecessary re-renders
+Lazy loading of components
+Storage
+Efficient IndexedDB queries
+Minimal data redundancy
+Smart caching of frequently accessed pages
+Drag & Drop
+Hardware-accelerated transformations
+Smooth 60 FPS animations
+Optimized event handlers
+Advanced Features & Tips
+Pro Tips for Power Users
+Keyboard Shortcuts:
+Ctrl+S (Cmd+S): Save work
+Ctrl+Z (Cmd+Z): Undo last action
+Ctrl+Y (Cmd+Y): Redo action
+Delete: Remove selected element
+Escape: Deselect element
+Ctrl+A (Cmd+A): Select all elements on page
+Workflow Optimization:
+Set up first page completely as template
+Copy to other pages and modify
+Use consistent color scheme across pages
+Organize elements logically
+Design Best Practices:
+Keep text readable on chosen resolution
+Use contrasting colors for visibility
+Leave white space for visual balance
+Test on actual display hardware
+Keep file sizes reasonable (compress images)
+Troubleshooting Common Issues
+Elements Not Appearing:
+Check z-index/layering
+Verify element size isn't too small
+Confirm color isn't same as background
+Check resolution selection
+Dragging Not Working:
+Ensure element is selected first
+Try refreshing the page
+Clear browser cache
+Restart application
+Data Not Saving:
+Check browser storage is enabled
+Verify sufficient disk space
+Try exporting then importing
+Check IndexedDB in browser dev tools
+Performance Issues:
+Reduce number of images per page
+Optimize video file sizes
+Reduce number of elements
+Use simpler effects
+Conclusion
+NormLCD is a powerful, user-friendly visual editor designed for creating professional layouts without coding. Whether you're designing digital signage, presentations, or LCD displays, this application provides all the tools needed to bring your vision to life.
+
+The intuitive interface combined with powerful features makes it suitable for both beginners and advanced users. Your work is always saved and protected, allowing you to focus on creating beautiful designs.
+
+For support, refer to the Help menu or consult this documentation. Happy designing!
+
+Version: 1.0 Last Updated: December 2024 Application: NormLCD Visual Editor
